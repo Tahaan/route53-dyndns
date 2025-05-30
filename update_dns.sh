@@ -10,7 +10,7 @@ ZONEID="$1"
 
 # The CNAME you want to update e.g. hello.example.com
 # RECORDSET="games.webmaster.co.za"
-FQDN=$2
+FQDN="$2"
 
 # More advanced options below
 # The Time-To-Live of this recordset
@@ -45,7 +45,7 @@ function valid_ip()
 DIR="$HOME/log/ip_update/"
 mkdir -p "$DIR"
 LOGFILE="$DIR/update-route53.log"
-IPFILE="$DIR/update-route53.ip"
+IPFILE="$DIR/last_address.$FQDN.ip"
 
 if ! valid_ip $IP; then
     echo "Invalid IP address: $IP" >> "$LOGFILE"
@@ -78,7 +78,7 @@ else
                 "Value":"$IP"
               }
             ],
-            "Name":"$RECORDSET",
+            "Name":"$FQDN",
             "Type":"$TYPE",
             "TTL":$TTL
           }
@@ -91,7 +91,7 @@ EOF
     aws route53 change-resource-record-sets \
         --hosted-zone-id $ZONEID \
         --change-batch file://"$TMPFILE" >> "$LOGFILE"
-    echo "Update RC: $?" >> "$LOGFILE"
+    echo "Updated Address for $FQDN to $IP - RC=$?" >> "$LOGFILE"
 
     # Clean up
     rm $TMPFILE
