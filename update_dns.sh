@@ -7,10 +7,14 @@
 # Hosted Zone ID e.g. BJBK35SKMM9OE
 # ZONEID="Z1GUEEDNRGQS4W"
 ZONEID="$1"
+[ -z "$ZONEID" ] && echo "Error: ZoneID required." && exit 1
 
 # The CNAME you want to update e.g. hello.example.com
 # RECORDSET="games.webmaster.co.za"
 FQDN="$2"
+[ -z "$FQDN" ] && echo "Error: FQDN required." && exit 1
+
+set -o nounset
 
 # More advanced options below
 # The Time-To-Live of this recordset
@@ -99,4 +103,3 @@ fi
 
 # All Done - cache the IP address for next time
 echo "$IP" > "$IPFILE"
-
