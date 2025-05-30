@@ -5,10 +5,12 @@
 #PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 # Hosted Zone ID e.g. BJBK35SKMM9OE
+# ZONEID="Z1GUEEDNRGQS4W"
 ZONEID="$1"
 [ -z "$ZONEID" ] && echo "Error: ZoneID required." && exit 1
 
-# The FQDN you want to update e.g. hello.example.com
+# The CNAME you want to update e.g. hello.example.com
+# RECORDSET="games.webmaster.co.za"
 FQDN="$2"
 [ -z "$FQDN" ] && echo "Error: FQDN required." && exit 1
 
@@ -16,7 +18,7 @@ set -o nounset
 
 # More advanced options below
 # The Time-To-Live of this recordset
-TTL=300
+TTL=600
 # Change this if you want
 COMMENT="Auto updating @ `date`"
 # Change to AAAA if using an IPv6 address
