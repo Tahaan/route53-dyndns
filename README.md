@@ -15,11 +15,12 @@ fqdn="example.somewhere.com"
 ## Note: Prerequisites
 1. Create an AWS AMI user and create a credential set for it (AWS Command line type)
 2. Grant it access to update Route 53 Zone items
-3. Install AWS CLI
+3. Issue a Token for the account.  Write down the Token ID and Token secret
+4. Install AWS CLI
 - `dnf install awscli2`
    or
 - `apt install awscli2`
-4. Set up access/credentials for the AWS cli
+5. Set up access/credentials for the AWS cli using the info from Step #3 above.
 - `aws configure`
 
 
