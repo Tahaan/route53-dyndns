@@ -16,7 +16,7 @@ FQDN="$2"
 # same as fqdn minus leading part up to first .)
 AUTH_DOMAIN="$3"
 
-[ -z "$AUTH_DOMAIN" ] && AUTH_DOMAIN=${FQDN*\.}
+[ -z "$AUTH_DOMAIN" ] && AUTH_DOMAIN=${FQDN#*\.}
 nameserver=$(dig +short NS $AUTH_DOMAIN | shuf -n1)
 [ -z "nameserver" ] && echo "Error: Unable to find Authorotative NS for Zone '$AUTH_ZONE'" && exit 1
 
