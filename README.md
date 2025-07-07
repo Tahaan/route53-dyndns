@@ -25,3 +25,28 @@ fqdn="example.somewhere.com"
 
 ## Automation
 Schedule the script to run via cron or systemd timer.
+
+## Access Credentials
+
+The following role will allow the token to update records in the specified recordset.  First obtain the AWS Hosted zone ID to fill into this role:
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": "ec2:DescribeTags",
+            "Resource": "*"
+        },
+        {
+            "Effect": "Allow",
+            "Action": "route53:ChangeResourceRecordSets",
+            "Resource": "arn:aws:route53:::hostedzone/HOSTED-ZONE-ID"
+        }
+    ]
+}
+```
+
+Then create a user, assign the policy, and create credentials (tokens) to allow the access.
+
