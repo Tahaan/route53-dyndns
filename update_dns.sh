@@ -12,8 +12,13 @@ ZONEID="$1"
 FQDN="$2"
 [ -z "$FQDN" ] && echo "Error: FQDN required." && exit 1
 
-# DNS domain (zone) where authorotative address is located.  Used to Bypass DNS ttl
-AUTH_DOMAIN=webmaster.co.za
+# DNS domain (zone) where authorotative address is located.  Used to Bypass DNS ttl.  Default 
+# same as fqdn minus leading part up to first .)
+AUTH_DOMAIN="$3"
+
+[ -z "$AUTH_DOMAIN" ] && AUTH_DOMAIN=${FQDN*\.}
+nameserver=$(dig +short NS $AUTH_DOMAIN | shuf -n1)
+[ -z "nameserver" ] && echo "Error: Unable to find Authorotative NS for Zone '$AUTH_ZONE'" && exit 1
 
 set -o nounset
 
@@ -52,8 +57,6 @@ DIR="$HOME/log/ip_update/"
 mkdir -p "$DIR"
 LOGFILE="$DIR/update-route53.log"
 IPFILE="$DIR/last_address.$FQDN.ip"
-
-nameserver=$(dig +short NS $AUTH_DOMAIN | shuf -n1)
 
 if ! valid_ip $detected_ip; then
     echo "Invalid IP address: $detected_ip" >> "$LOGFILE"
