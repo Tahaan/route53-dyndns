@@ -8,7 +8,8 @@ To update DNS with the current break-out IP, run the script:
 ```bash
 zoneid="AWSONEIDGOESHERE"
 fqdn="example.somewhere.com"
-./update_ip.sh "$zoneid" "$fqdn"
+zone="somewhere.com"               # Usually the same as the fqdn without the host part (or parts)
+./update_ip.sh "$zoneid" "$fqdn" "$zone"
 ```
 
 
