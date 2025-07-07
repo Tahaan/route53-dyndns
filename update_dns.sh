@@ -75,10 +75,12 @@ get_current_address() {
 }
 
 dns_address=$(get_current_address $FQDN)
-echo Name Server: $nameserver
-echo DNS Address: $dns_address
-echo Detected Address: $detected_ip
+
 echo FQDN: $FQDN
+echo Name Server: $nameserver
+echo Resolved Address: $dns_address
+echo Detected Address: $detected_ip
+
 if [ "$dns_address" = "$detected_ip" ]; then
     # code if found
     echo "IP is still $detected_ip. Exiting" >> "$LOGFILE"
