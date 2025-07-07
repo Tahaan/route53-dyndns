@@ -12,6 +12,9 @@ ZONEID="$1"
 FQDN="$2"
 [ -z "$FQDN" ] && echo "Error: FQDN required." && exit 1
 
+# DNS domain (zone) where authorotative address is located.  Used to Bypass DNS ttl
+AUTH_DOMAIN=webmaster.co.za
+
 set -o nounset
 
 # More advanced options below
@@ -23,7 +26,8 @@ COMMENT="Auto updating @ `date`"
 TYPE="A"
 
 # Get the external IP address from OpenDNS (more reliable than other providers)
-IP=`dig +short myip.opendns.com @resolver1.opendns.com`
+detected_ip=`dig -4 +short myip.opendns.com @resolver1.opendns.com`
+#detected_ip=`curl -4 icanhazip.com`
 
 function valid_ip()
 {
@@ -49,8 +53,10 @@ mkdir -p "$DIR"
 LOGFILE="$DIR/update-route53.log"
 IPFILE="$DIR/last_address.$FQDN.ip"
 
-if ! valid_ip $IP; then
-    echo "Invalid IP address: $IP" >> "$LOGFILE"
+nameserver=$(dig +short NS $AUTH_DOMAIN | shuf -n1)
+
+if ! valid_ip $detected_ip; then
+    echo "Invalid IP address: $detected_ip" >> "$LOGFILE"
     exit 1
 fi
 
@@ -60,12 +66,22 @@ if [ ! -f "$IPFILE" ]
     touch "$IPFILE"
 fi
 
-if grep -Fxq "$IP" "$IPFILE"; then
+get_current_address() {
+    #cat $IPFILE
+    dig +short $1 @$nameserver
+}
+
+dns_address=$(get_current_address $FQDN)
+echo Name Server: $nameserver
+echo DNS Address: $dns_address
+echo Detected Address: $detected_ip
+echo FQDN: $FQDN
+if [ "$dns_address" = "$detected_ip" ]; then
     # code if found
-    echo "IP is still $IP. Exiting" >> "$LOGFILE"
+    echo "IP is still $detected_ip. Exiting" >> "$LOGFILE"
     exit 0
 else
-    echo "IP has changed to $IP" >> "$LOGFILE"
+    echo "IP has changed to $detected_ip" >> "$LOGFILE"
     # Fill a temp file with valid JSON
     TMPFILE=$(mktemp /tmp/temporary-file.XXXXXXXX)
     cat > ${TMPFILE} << EOF
@@ -77,7 +93,7 @@ else
           "ResourceRecordSet":{
             "ResourceRecords":[
               {
-                "Value":"$IP"
+                "Value":"$detected_ip"
               }
             ],
             "Name":"$FQDN",
@@ -92,12 +108,15 @@ EOF
     # Update the Hosted Zone record
     aws route53 change-resource-record-sets \
         --hosted-zone-id $ZONEID \
-        --change-batch file://"$TMPFILE" >> "$LOGFILE"
-    echo "Updated Address for $FQDN to $IP - RC=$?" >> "$LOGFILE"
+        --change-batch file://"$TMPFILE" >> "$LOGFILE" \
+        --profile default
+    rc=$?
+    [ "$rc" -eq 0 ] && \
+         echo "$detected_ip" > "$IPFILE" && \
+         echo "Updated Address for $FQDN to $detected_ip - RC=$?" >> "$LOGFILE"
 
     # Clean up
     rm $TMPFILE
 fi
 
 # All Done - cache the IP address for next time
-echo "$IP" > "$IPFILE"
