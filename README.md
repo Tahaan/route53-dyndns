@@ -7,13 +7,18 @@ To update DNS with the detected break-out IP, Create the below 6 line wrapper sc
 
 
 ```bash
-AWS_ACCESS_KEY_ID="AWSONEIDGOESHERE"           # AWS CLI needs this to authenticate
-AWS_SECRET_ACCESS_KEY="example.somewhere.com"  # AWS CLI needs this to authenticate
-zoneid="AWSONEIDGOESHERE"                      # The Zone (resource) ID from AWS to update
+AWS_ACCESS_KEY_ID="TOKEN-ID-GOES-HERE"         # AWS CLI needs this to authenticate
+AWS_SECRET_ACCESS_KEY="SECRET-TOKEN_KEY"       # AWS CLI needs this to authenticate
+zoneid="AWS-ZONEID-GOES-HERE"                  # The Zone (resource) ID from AWS to update
 fqdn="host.my-domain.com"                      # The DNS record to update.
-zone="my-domain.com"                           # Usually the same as the fqdn without the host part (or parts)
-bash update_dns.sh "$zoneid" "$fqdn" "$zone"
+dnszone="my-domain.com"                        # Authorotative DNS Domain. (Optional) Usually the same as the fqdn without 
+                                               #  the host part (or parts)
+bash update_dns.sh "$zoneid" "$fqdn" [ "$dnszone" ]
 ```
+
+### Note: Optional DNS Zone
+If the optional DNS Zone is omitted, the script will assume it is the same as the fqdn, minus the part up to the first `.`
+
 
 ## Running in an OCI container
 
