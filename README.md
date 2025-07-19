@@ -2,6 +2,8 @@
 
 Use Route53 as a DynDNS service, on your own domain, and avoid dyn-dns service charges.
 
+The script will test the break-out IP and compare this with the resolved address for the name.  If it is different, it will update the record on Route53.
+
 ## Running directly:
 To update DNS with the detected break-out IP, Create the below 6 line wrapper script to supply the details to the update script.
 
@@ -22,6 +24,19 @@ If the optional DNS Zone is omitted, the script will assume it is the same as th
 ### Note: Secret Token.
 The secret token should be guarded as it can make changes to the specified DNS zone.  Make sure the script is properly secured 
 on a host with good access control.
+
+### Suggestion:  Use Route-53 Aliases to update multiple records at once.
+
+Most home-users will have a single break-out IP, but you may want to update multiple names.  You can achieve this with a single A-record, and using CNames or Aliases for other records to point to this name.  Eg:
+
+1. Create a basic A-record, eg gateway1.my-domain.com
+2. Other records are ALIAS records, eg game-server.my-domain.com -> gateway1.my-domain.com
+3. When updating, update only the gateway address.
+4. Use the regular names as normal, eg tell your friends to connect to your own hosted game server at
+ game-server.my-domain.com.  
+
+Note that Aliases are an AWS/Route53 concept.  These will resolve directly to the address pointed at by the aliased record, without the extra Cname lookup as per the usual CNAME record type.
+
 
 ## Running in an OCI container
 
@@ -44,7 +59,22 @@ podman build -t route53-dyndns -f Containerfile .
 ```
 
 
+### Running the container:
+
+Use a wrapper script to provide the same details as per running it directly, eg
+
+```bash
+#!/bin/bash
+
+podman run --rm \
+   -e AWS_ACCESS_KEY_ID="TOKEN-ID-GOES-HERE" \
+   -e AWS_SECRET_ACCESS_KEY="AWS-ZONEID-GOES-HERE" \
+   route53-dyndns:latest bash update_dns.sh Z1GUEEDNRGQS4W host.my-domain.com
+```
+
+
 ## Note: Prerequisites
+
 1. The script needs bash, awscli2, and dnsutils.
     1. dnsutils provide `dig` which is used to directly query the Name servers, bypassing cached answers.
     2. awscli2 is used to apply the update to the DNS record.
