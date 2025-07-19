@@ -8,7 +8,7 @@ To update DNS with the detected break-out IP, Create the below 6 line wrapper sc
 
 ```bash
 AWS_ACCESS_KEY_ID="TOKEN-ID-GOES-HERE"         # AWS CLI needs this to authenticate
-AWS_SECRET_ACCESS_KEY="SECRET-TOKEN_KEY"       # AWS CLI needs this to authenticate
+AWS_SECRET_ACCESS_KEY="SECRET-TOKEN"           # AWS CLI needs this to authenticate
 zoneid="AWS-ZONEID-GOES-HERE"                  # The Zone (resource) ID from AWS to update
 fqdn="host.my-domain.com"                      # The DNS record to update.
 dnszone="my-domain.com"                        # Authorotative DNS Domain. (Optional) Usually the same as the fqdn without 
@@ -19,13 +19,23 @@ bash update_dns.sh "$zoneid" "$fqdn" [ "$dnszone" ]
 ### Note: Optional DNS Zone
 If the optional DNS Zone is omitted, the script will assume it is the same as the fqdn, minus the part up to the first `.`
 
+### Note: Secret Token.
+The secret token should be guarded as it can make changes to the specified DNS zone.  Make sure the script is properly secured 
+on a host with good access control.
 
 ## Running in an OCI container
 
 A sample OCI container (Podman/Docker) Container file is provided.  It can be used as contained environment to run the script, eg 
-on Kubernetes.
+on Kubernetes.  Using a managed platform for running containers can help with avoiding pitfalls when supplying secrets, eg 
+tokens to containers, by storing these in an encrypted vault.  Of course this assumes that the managed platform is then properly
+secured!
+
 
 ### Build instructions (podman or docker)
+
+podman is recommended as it makes it easy to run without root permissions (Nothing here requires root) and can easily be 
+scheduled using systemd.
+
 
 ```bash
 git clone https://....../route53-dyndns
