@@ -49,20 +49,20 @@ secured!
 ### Build instructions (podman or docker)
 
 podman is recommended as it makes it easy to run without root permissions (Nothing here requires root) and can easily be 
-scheduled using systemd.
+scheduled using systemd.  Docker should also work fine.
 
-These commands will get the source code, download the aws cli archive, and run podman build.  The container file will install the awscli inside the container.  You may modify the container to download the awscli, but this means you need to maintain the download link inside the Container file and you need to install curl, which can be avoided.  For example downloading it on the build host in stead allows you to use any other way to obtain the zip file if you didn't want to install curl for some reason.
+
+These commands will get the source code and run podman build.  The container file will install the update-script as well as awscli2 in the container.
 
 
 ```bash
 git clone https://....../route53-dyndns
 cd route53-dyndns
-curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
 podman build -t route53-dyndns -f Containerfile .
 ```
 
 
-### Running the container:
+### Example: Running the container:
 
 Use a wrapper script to provide the same details as per running it directly, eg
 
