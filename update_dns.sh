@@ -109,12 +109,14 @@ EOF
     # Update the Hosted Zone record
     aws route53 change-resource-record-sets \
         --hosted-zone-id $ZONEID \
-        --change-batch file://"$TMPFILE" >> "$LOGFILE" \
-        --profile default
+        --change-batch file://"$TMPFILE" >> "$LOGFILE" 
+#\
+        #--profile default
     rc=$?
     [ "$rc" -eq 0 ] && \
          echo "$detected_ip" > "$IPFILE" && \
-         echo "Updated Address for $FQDN to $detected_ip - RC=$?" >> "$LOGFILE"
+         echo "Updated Address for $FQDN to $detected_ip - RC=$?" >> "$LOGFILE" && \
+         echo "Updated DNS for $FQDN to $detected_ip"
 
     # Clean up
     rm $TMPFILE
