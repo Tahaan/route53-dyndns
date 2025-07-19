@@ -1,11 +1,9 @@
-FROM debian:bookworm-slim
+FROM alpine:latest
 
-RUN apt-get update && apt-get install -y unzip dnsutils
+RUN apk upgrade --no-cache && \
+ apk add --no-cache bash bind-tools && \
+ rm -rf /var/lib/apt/lists/* 
 
-# Pre-download the ZIP file from awscli.amazonaws.com, eg 
-#    curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+RUN apk add --no-cache aws-cli
 
-COPY awscliv2.zip update_dns.sh ./
-
-RUN unzip awscliv2.zip && ./aws/install \
- && rm -rf awscliv2.zip aws /var/lib/apt/lists/*
+COPY update_dns.sh ./
