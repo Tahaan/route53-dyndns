@@ -1,35 +1,63 @@
 # route53-dyndns
 
-Use Route53 as a DynDNS service  
+Use Route53 as a DynDNS service, on your own domain, and avoid dyn-dns service charges.
 
-To update DNS with the current break-out IP, run the script:  
+## Running directly:
+To update DNS with the detected break-out IP, Create the below 6 line wrapper script to supply the details to the update script.
 
 
 ```bash
-zoneid="AWSONEIDGOESHERE"
-fqdn="example.somewhere.com"
-zone="somewhere.com"               # Usually the same as the fqdn without the host part (or parts)
-./update_ip.sh "$zoneid" "$fqdn" "$zone"
+AWS_ACCESS_KEY_ID="AWSONEIDGOESHERE"           # AWS CLI needs this to authenticate
+AWS_SECRET_ACCESS_KEY="example.somewhere.com"  # AWS CLI needs this to authenticate
+zoneid="AWSONEIDGOESHERE"                      # The Zone (resource) ID from AWS to update
+fqdn="host.my-domain.com"                      # The DNS record to update.
+zone="my-domain.com"                           # Usually the same as the fqdn without the host part (or parts)
+bash update_dns.sh "$zoneid" "$fqdn" "$zone"
+```
+
+## Running in an OCI container
+
+A sample OCI container (Podman/Docker) Container file is provided.  It can be used as contained environment to run the script, eg 
+on Kubernetes.
+
+### Build instructions (podman or docker)
+
+```bash
+git clone https://....../route53-dyndns
+cd route53-dyndns
+podman build -t route53-dyndns -f Containerfile .
 ```
 
 
 ## Note: Prerequisites
-1. Create an AWS AMI user and create a credential set for it (AWS Command line type)
-2. Grant it access to update Route 53 Zone items
+1. The script needs bash, awscli2, and dnsutils.
+    1. dnsutils provide `dig` which is used to directly query the Name servers, bypassing cached answers.
+    2. awscli2 is used to apply the update to the DNS record.
+        - Refer: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
+2. The script needs credentials to make changes to the record in Route53.
+3. When running, provide the fqdn to update, the aws record set id, and the dns zone
+    - The zone to update is often simply the fqdn without the record name.  But due to nested zones, sub-delegated SOAs, 
+and sub-domains, it can be more complex than this.
+
+
+### Creating credentials for the script.
+
+It is not recommended to run this script with a root account.  It only needs to apply a change to the specific zone.
+
+To create a set of credenails, follow this process.
+
+1. Create a role that is allowed to change DNS record sets in Route53.  See sample role below.
+2. Create an account in AWS IAM.
 3. Issue a Token for the account.  Write down the Token ID and Token secret
-4. Install AWS CLI
-- `dnf install awscli2`
-   or
-- `apt install awscli2`
-5. Set up access/credentials for the AWS cli using the info from Step #3 above.
-- `aws configure`
+    - The token secret is only shown once.  If you lose it, delete the credential and issue a new token.
+    - Assign the role created in #1
 
 
 ## Automation
-Schedule the script to run via cron or systemd timer.
+Schedule the script to run via cron or systemd timer, or a Kubernetes Cronjob, or just run it once a day manually.
 
-## Access Credentials
 
+# Example AWS role to update DNS records.
 The following role will allow the token to update records in the specified recordset.  First obtain the AWS Hosted zone ID to fill into this role:
 
 ```json
