@@ -15,7 +15,7 @@ zoneid="AWS-ZONEID-GOES-HERE"                  # The Zone (resource) ID from AWS
 fqdn="host.my-domain.com"                      # The DNS record to update.
 dnszone="my-domain.com"                        # Authorotative DNS Domain. (Optional) Usually the same as the fqdn without 
                                                #  the host part (or parts)
-bash update_dns.sh "$zoneid" "$fqdn" [ "$dnszone" ]
+bash update_dns.sh "$zoneid" "$fqdn" $dnszone
 ```
 
 ### Note: Optional DNS Zone
