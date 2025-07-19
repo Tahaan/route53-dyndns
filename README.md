@@ -91,11 +91,12 @@ It is not recommended to run this script with a root account.  It only needs to 
 
 To create a set of credenails, follow this process.
 
-1. Create a role that is allowed to change DNS record sets in Route53.  See sample role below.
+1. Create an AWS IAM role that is allowed to change DNS record sets in Route53.  See sample role below.
 2. Create an account in AWS IAM.
-3. Issue a Token for the account.  Write down the Token ID and Token secret
+    - Assign the above role to the account
+3. Issue a Token for the account from the IAM console.  Write down the Token ID and Token secret
     - The token secret is only shown once.  If you lose it, delete the credential and issue a new token.
-    - Assign the role created in #1
+    - Refer: https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html
 
 
 ## Automation
@@ -123,5 +124,6 @@ The following role will allow the token to update records in the specified recor
 }
 ```
 
-Then create a user, assign the policy, and create credentials (tokens) to allow the access.
+Then create a user, assign the policy (role), and create credentials (tokens) to allow the access.
 
+# Q.E.D
