@@ -1,9 +1,5 @@
 #!/bin/bash
 
-# (optional) You might need to set your PATH variable at the top here
-# depending on how you run this script
-#PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-
 # Hosted Zone ID e.g. BJBK35SKMM9OE
 ZONEID="$1"
 [ -z "$ZONEID" ] && echo "Error: ZoneID required." && exit 1
