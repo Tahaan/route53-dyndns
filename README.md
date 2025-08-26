@@ -54,9 +54,10 @@ scheduled using systemd.  Docker should also work fine.
 
 These commands will get the source code and run podman build.  The container file will install the update-script as well as awscli2 in the container.
 
+Unzip the source code archive into a directory, then CD into the dir, then run the command to build the container image
 
 ```bash
-git clone https://....../route53-dyndns
+unzip route53-dyndns.zip
 cd route53-dyndns
 podman build -t route53-dyndns -f Containerfile .
 ```
