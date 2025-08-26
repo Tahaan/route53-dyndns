@@ -64,7 +64,7 @@ podman build -t route53-dyndns -f Containerfile .
 
 ### Example: Running the container:
 
-Use a wrapper script to provide the same details as per running it directly, eg
+Use a small wrapper script to provide the same details as per running it directly, eg
 
 ```bash
 #!/bin/bash
@@ -79,6 +79,7 @@ podman run --rm \
 ## Note: Prerequisites
 
 1. The script needs bash, awscli2, and dnsutils.
+    0. These pre-requisites are pre-installed in the container image.
     1. dnsutils provide `dig` which is used to directly query the Name servers, bypassing cached answers.
     2. awscli2 is used to apply the update to the DNS record.
         - Refer: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
