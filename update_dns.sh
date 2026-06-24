@@ -1,16 +1,16 @@
 #!/bin/bash
 
 # Hosted Zone ID e.g. BJBK35SKMM9OE
-ZONEID="$1"
+ZONEID="${1:-$ZONEID}"
 [ -z "$ZONEID" ] && echo "Error: ZoneID required." && exit 1
 
 # The CNAME you want to update e.g. hello.example.com
-FQDN="$2"
+FQDN="${2:-$FQDN}"
 [ -z "$FQDN" ] && echo "Error: FQDN required." && exit 1
 
-# DNS domain (zone) where authorotative address is located.  Used to Bypass DNS ttl.  Default 
+# DNS domain (zone) where authorotative address is located.  Used to Bypass DNS ttl.  Default
 # same as fqdn minus leading part up to first .)
-AUTH_DOMAIN="$3"
+AUTH_DOMAIN="${3:-$AUTH_DOMAIN}"
 
 [ -z "$AUTH_DOMAIN" ] && AUTH_DOMAIN=${FQDN#*\.}
 nameserver=$(dig +short NS $AUTH_DOMAIN | shuf -n1)

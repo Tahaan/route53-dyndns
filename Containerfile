@@ -6,4 +6,10 @@ RUN apk upgrade --no-cache && \
 
 RUN apk add --no-cache aws-cli
 
+ENV AWS_ACCESS_KEY_ID=""
+ENV AWS_SECRET_ACCESS_KEY=""
+ENV ZONEID=""
+ENV FQDN=""
+ENV AUTH_DOMAIN=""
+
 COPY update_dns.sh ./
